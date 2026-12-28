@@ -3,3 +3,10 @@ controllers:
         path: ../src/Controller/
         namespace: App\Controller
     type: attribute
+
+calcul:
+    path: /calcul/{n}
+    controller: App\Controller\MainController::indexter
+    requirements:
+        n: '([0-9]|[1-9][0-9]|100)'
+    methods: GET

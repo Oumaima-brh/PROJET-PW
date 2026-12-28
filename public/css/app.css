@@ -1,0 +1,53 @@
+body {
+    font-family: Arial, sans-serif;
+}
+
+nav {
+    background-color: lightblue;
+    padding: 15px;
+}
+
+nav a {
+    margin-left: 15px;
+}
+table {
+    border-collapse: collapse;
+    width: 100%;
+}
+
+th, td {
+    padding: 10px;
+    text-align: left;
+}
+
+tr:nth-child(even) {
+    background-color: #f2f2f2;
+}
+
+tr:hover {
+    background-color: lightblue;
+}
+
+.badge {
+    padding: 4px 8px;
+    border-radius: 8px;
+    font-size: 12px;
+}
+
+.badge-info {
+    background-color: lightblue;
+}
+
+.badge-success {
+    background-color: lightgreen;
+}
+
+.badge-warning {
+    background-color: orange;
+}
+
+nav a.active {
+    font-weight: bold;
+    color: darkblue;
+    text-decoration: none;
+}

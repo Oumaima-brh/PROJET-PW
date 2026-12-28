@@ -1,0 +1,41 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}
+    Liste des profils
+{% endblock %}
+
+{% block body %}
+
+    <h1>Liste des profils</h1>
+
+    <form method="GET" action="{{ path('profil_index') }}">
+
+        <p>
+            <label>Ville :</label>
+            <input type="text" name="ville" value="{{ ville }}">
+        </p>
+
+        <p>
+            <label>Pseudo :</label>
+            <input type="text" name="pseudo" value="{{ pseudo }}">
+        </p>
+
+        <button type="submit">Rechercher</button>
+
+    </form>
+
+    <p>
+        <a href="{{ path('profil_nouveau') }}">Nouveau profil</a>
+    </p>
+
+    {% for profil in profils %}
+
+        {% include 'profil/_carte.html.twig' %}
+
+    {% else %}
+
+        <p>Aucun profil disponible.</p>
+
+    {% endfor %}
+
+{% endblock %}

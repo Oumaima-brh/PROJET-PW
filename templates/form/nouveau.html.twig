@@ -1,0 +1,27 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}
+    Inscription d'un tuteur
+{% endblock %}
+
+{% block body %}
+
+    <h1>Inscription d'un tuteur</h1>
+
+    {# Afficher les erreurs en haut de la page #}
+    {% if erreurs is not empty %}
+        {% for erreur in erreurs %}
+            <p class="erreur">{{ erreur }}</p>
+        {% endfor %}
+    {% endif %}
+
+    {# Afficher le formulaire #}
+    <form action="{{ path('tuteur_enregistrer') }}" method="post">
+
+        {{ include('form/_formulaire.html.twig') }}
+
+        <button type="submit">Enregistrer</button>
+
+    </form>
+
+{% endblock %}

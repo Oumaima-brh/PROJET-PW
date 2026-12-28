@@ -1,0 +1,41 @@
+{% extends 'base.html.twig' %}
+
+{% import 'macros/ui.html.twig' as ui %}
+
+{% block title %}
+    Liste des étudiants
+{% endblock %}
+
+{% block body %}
+
+    <h1>Liste des étudiants</h1>
+
+    {% for e in etudiants %}
+
+        <div class="tuteur-card">
+
+            <h2>{{ e.prenom }} {{ e.nom }}</h2>
+
+            <p>
+                Tuteur :
+                <a href="{{ path('tuteur_show', {id: e.tuteur_id}) }}">
+                    {{ e.tuteur }}
+                </a>
+            </p>
+
+            <p>Sujet : {{ ui.badge(e.sujet) }}</p>
+
+        </div>
+
+    {% else %}
+
+        <p>Aucun étudiant disponible.</p>
+
+    {% endfor %}
+
+    <p>
+        {{ etudiants|length }}
+        étudiant{{ etudiants|length > 1 ? 's' : '' }}
+    </p>
+
+{% endblock %}
