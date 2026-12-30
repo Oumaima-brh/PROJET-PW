@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Entity\Profil;
 use App\Repository\ProfilRepository;
+use App\Repository\CoeurRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -25,16 +26,37 @@ final class ProfilController extends AbstractController
         ]);
     }
     #[Route('/profils/{id<\d+>}', name: 'profil_show', methods: ['GET'])]
-    public function show(int $id, ProfilRepository $repo): Response
+    public function show(int $id, Request $request, ProfilRepository $repo, CoeurRepository $coeurRepo): Response
     {
         $profil = $repo->find($id);
 
         if (!$profil) {
             throw $this->createNotFoundException('Profil non trouvé');
         }
+        $profilCourant = $this->profilCourant($request, $repo);
+        $envoye = false;
+        $recu = false;
+        $match = false;
 
+        if ($profilCourant) {
+            $envoye = $coeurRepo->findOneBy([
+                'emetteur' => $profilCourant,
+                'destinataire' => $profil,
+            ]) !== null;
+
+            $recu = $coeurRepo->findOneBy([
+                'emetteur' => $profil,
+                'destinataire' => $profilCourant,
+            ]) !== null;
+
+            $match = $envoye && $recu;
+        }
         return $this->render('profil/show.html.twig', [
             'profil' => $profil,
+            'profilCourant' => $profilCourant,
+            'envoye' => $envoye,
+            'recu' => $recu,
+            'match' => $match,
         ]);
     }
     #[Route('/profils/nouveau', name: 'profil_nouveau', methods: ['GET', 'POST'])]
@@ -250,5 +272,57 @@ final class ProfilController extends AbstractController
         return $this->redirectToRoute('profil_show', [
             'id' => $profil->getId(),
         ]);
+
+    }
+    #[Route('/decouvrir', name: 'profil_decouvrir', methods: ['GET'])]
+    public function decouvrir(
+        Request $request,
+        ProfilRepository $repo,
+        CoeurRepository $coeurRepo
+
+    ): Response {
+        $moi = $this->profilCourant($request, $repo);
+
+        if (!$moi) {
+            return $this->redirectToRoute('demo_connexion');
+        }
+        $ville = trim($request->query->get('ville', ''));
+        $ageMin = trim($request->query->get('ageMin', ''));
+        $ageMax = trim($request->query->get('ageMax', ''));
+        $ageMin = ctype_digit($ageMin) ? (int) $ageMin : null;
+        $ageMax = ctype_digit($ageMax) ? (int) $ageMax : null;
+        $erreur = null;
+
+        if (
+            $ageMin !== null &&
+            $ageMax !== null &&
+            $ageMin > $ageMax
+        ) {
+            $erreur = "L'âge minimum ne peut pas dépasser l'âge maximum.";
+        }
+        $exclus = [$moi->getId()];
+
+        foreach ($coeurRepo->findBy(['emetteur' => $moi]) as $coeur) {
+            $exclus[] = $coeur->getDestinataire()->getId();
+        }
+        $profils = [];
+
+        if ($erreur === null) {
+            $profils = $repo->decouvrir($exclus, $ville, $ageMin, $ageMax);
+        }
+        return $this->render('profil/decouvrir.html.twig', [
+            'erreur' => $erreur,
+            'ville' => $ville,
+            'ageMin' => $ageMin,
+            'ageMax' => $ageMax,
+            'profils' => $profils,
+        ]);
+    }
+    private function profilCourant(Request $request, ProfilRepository $repo): ?Profil
+    {
+        $id = $request->getSession()->get('profil_id');
+        $profil = $id ? $repo->find($id) : null;
+
+        return ($profil && $profil->isActif()) ? $profil : null;
     }
 }

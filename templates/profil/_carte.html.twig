@@ -4,6 +4,7 @@
     <p>Âge : {{ profil.age }} ans</p>
 
     <p>Ville : {{ profil.ville }}</p>
+    <p>Description : {{ profil.description|slice(0, 80) }}{% if profil.description|length > 80 %}…{% endif %}</p>
 
     <a href="{{ path('profil_show', {id: profil.id}) }}">Voir</a>
 </div>

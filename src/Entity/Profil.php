@@ -31,7 +31,6 @@ class Profil
 
     #[ORM\Column]
     private ?bool $actif = null;
-    
     public function __construct()
     {
         $this->dateInscription = new \DateTimeImmutable();
